@@ -16,9 +16,9 @@ export const company = {
     bn: "বাসা ৩৫, ৩য় তলা, রোড ৪, নিকুঞ্জ ২, খিলক্ষেত, ঢাকা, বাংলাদেশ",
   },
   tradeLicense: "TRAD/DNCC/022419/2026",
-  // LinkedIn is Brikvent's own page; Facebook and Instagram are Webbriks until Brikvent has its own.
+  // LinkedIn and Facebook are Brikvent's own pages; Instagram is Webbriks until Brikvent has its own.
   socials: [
-    { name: "Facebook", href: "https://facebook.com/webbriks" },
+    { name: "Facebook", href: "https://www.facebook.com/brikvent" },
     { name: "Instagram", href: "https://www.instagram.com/webbriks/" },
     { name: "LinkedIn", href: "https://www.linkedin.com/company/brikvent" },
   ],
