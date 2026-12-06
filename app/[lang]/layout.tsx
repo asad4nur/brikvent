@@ -80,21 +80,33 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     >
       {trackPage && (
         <head>
-          {/* Google tag (Google Tag Manager container), first thing in <head>. */}
-          <script async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
+          {/* Google Tag Manager, first thing in <head>. The one place the site loads tracking:
+              Meta Pixel, GA4 and the signup events all live inside this container. */}
           <script
             dangerouslySetInnerHTML={{
-              __html:
-                "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());",
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`,
             }}
           />
         </head>
       )}
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {trackPage && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        )}
+        {children}
+      </body>
     </html>
   );
 }
 
-const gtmId = "GTM-N676Z6KP";
+// The GTM container (BrikVent Website). Override with NEXT_PUBLIC_GTM_ID if it ever moves.
+const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-5N5FKT25";
 // Only the live site sends analytics; local and Vercel preview builds don't.
 const trackPage = process.env.VERCEL_ENV === "production";
