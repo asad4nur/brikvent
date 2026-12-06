@@ -51,11 +51,12 @@ const cleanDomain = (v: string) => v.trim().toLowerCase().replace(/^https?:\/\//
 
 const TRIAL_SIGNUP_TRACKED_KEY = "bv_trial_signup_tracked";
 
-// Tells GTM (GTM-N676Z6KP, wired to `trial_signup_complete`) that a signup went
+// Tells GTM (GTM-5N5FKT25, wired to `trial_signup_complete`) that a signup went
 // through. Once per browser session: a sessionStorage flag stops repeats on
 // retries, re-renders, back/forward or reload. No personal data goes in the push.
-// GTM's "Meta Pixel - StartTrial" tag reads `value`, `currency` and `event_id` from this push,
-// so the Pixel is not called from code.
+// GTM's Meta Pixel tags (StartTrial, CompleteRegistration, Lead) and its GA4 tags (sign_up,
+// start_trial, generate_lead) read `value`, `currency` and `event_id` from this push,
+// so neither the Pixel nor gtag is called from code.
 function trackTrialSignupComplete(
   plan: { code: string; trialDays: number; monthly: number } | undefined,
   tenantId: string | undefined,
