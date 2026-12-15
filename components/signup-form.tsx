@@ -1,15 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
   Eye,
   EyeOff,
+  Globe,
+  Link2,
   Loader2,
+  Lock,
   Mail,
+  Phone,
+  Store,
+  User,
+  type LucideIcon,
 } from "lucide-react";
+import PlanSelect from "@/components/plan-select";
 import type { Dictionary } from "@/dictionaries/en";
 import { fill, localizeDigits, type Locale } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
@@ -477,16 +485,21 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
   }
 
   // ACTIVE FORM STATE
+  const verified = verificationToken && verifiedEmail === cleanEmail() && verifiedPhone === phone.trim();
+  const clear = (key: string) => fieldErrors[key] && setFieldErrors((p) => ({ ...p, [key]: "" }));
+  const n = (i: number) => localizeDigits(String(i), lang);
+
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="overflow-hidden rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-xl sm:p-8 md:p-10">
-        <div className="mb-6">
-          <h2 className="text-xl font-bold tracking-tight text-deep sm:text-2xl">
-            {t.form.title}
-          </h2>
-          <p className="mt-1 text-sm text-neutral-500">
-            {t.form.subtitle}
-          </p>
+      <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-xl sm:p-8">
+        <div className="mb-7 flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-deep text-mint">
+            <Store size={22} strokeWidth={2} />
+          </span>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-deep sm:text-2xl">{t.form.title}</h2>
+            <p className="mt-1 text-sm text-neutral-500">{t.form.subtitle}</p>
+          </div>
         </div>
 
         {formError && (
@@ -496,235 +509,160 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          {/* Full Name */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              {t.form.fullNameLabel} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => {
-                setFullName(e.target.value);
-                if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: "" }));
-              }}
-              placeholder={t.form.fullNamePlaceholder}
-              className={`mt-1.5 w-full rounded-xl border bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                fieldErrors.fullName
-                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                  : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-              }`}
-            />
-            {fieldErrors.fullName && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName}</p>
-            )}
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-7" noValidate>
+          {/* 1. About you */}
+          <section className="space-y-4">
+            <SectionTitle n={n(1)} title={t.form.sectionYou} />
+            <Field label={t.form.fullNameLabel} required error={fieldErrors.fullName}>
+              <IconInput
+                icon={User}
+                type="text"
+                autoComplete="name"
+                value={fullName}
+                error={fieldErrors.fullName}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  clear("fullName");
+                }}
+                placeholder={t.form.fullNamePlaceholder}
+              />
+            </Field>
+            <div className="grid grid-cols-1 gap-4 min-[1200px]:grid-cols-2 min-[900px]:max-[1199px]:grid-cols-1 sm:max-[899px]:grid-cols-2">
+              <Field label={t.form.emailLabel} required error={fieldErrors.email}>
+                <IconInput
+                  icon={Mail}
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  error={fieldErrors.email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (verificationToken && e.target.value.trim().toLowerCase() !== verifiedEmail) {
+                      setVerificationToken(null);
+                    }
+                    clear("email");
+                  }}
+                  placeholder={t.form.emailPlaceholder}
+                />
+              </Field>
+              <Field label={t.form.phoneLabel} required error={fieldErrors.phone}>
+                <IconInput
+                  icon={Phone}
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  error={fieldErrors.phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    clear("phone");
+                  }}
+                  placeholder={t.form.phonePlaceholder}
+                />
+              </Field>
+            </div>
+          </section>
 
-          {/* Business Name */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              {t.form.businessNameLabel} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={businessName}
-              onChange={(e) => handleBusinessNameChange(e.target.value)}
-              placeholder={t.form.businessNamePlaceholder}
-              className={`mt-1.5 w-full rounded-xl border bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                fieldErrors.businessName
-                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                  : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-              }`}
-            />
-            {fieldErrors.businessName && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.businessName}</p>
-            )}
-          </div>
-
-          {/* Brand domain (optional): kept as a domain that is not verified yet */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              {t.form.brandDomainLabel}
-            </label>
-            <input
-              type="text"
-              inputMode="url"
-              autoCapitalize="none"
-              value={brandDomain}
-              onChange={(e) => {
-                setBrandDomain(e.target.value);
-                if (fieldErrors.brandDomain) setFieldErrors((p) => ({ ...p, brandDomain: "" }));
-              }}
-              placeholder={t.form.brandDomainPlaceholder}
-              className={`mt-1.5 w-full rounded-xl border bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-900 lowercase transition-colors placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                fieldErrors.brandDomain
-                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                  : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-              }`}
-            />
-            {fieldErrors.brandDomain ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.brandDomain}</p>
-            ) : (
-              <p className="mt-1 text-xs text-neutral-400">{t.form.brandDomainHint}</p>
-            )}
-          </div>
-
-          {/* Plan picker: live prices from the backend */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              {t.form.planLabel} <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={planCode}
-              onChange={(e) => {
-                setPlanCode(e.target.value);
-                if (fieldErrors.plan) setFieldErrors((p) => ({ ...p, plan: "" }));
-              }}
-              className={`mt-1.5 w-full rounded-xl border bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
-                fieldErrors.plan
-                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                  : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-              }`}
-            >
-              {plans.map((plan) => (
-                <option key={plan.code} value={plan.code}>
-                  {`${plan.name} - ৳${localizeDigits(plan.monthly.toLocaleString("en-US"), lang)}${t.form.planPerMonth}`}
-                  {plan.freeOrdersPerMonth === null
-                    ? ` - ${t.form.planOrdersUnlimited}`
-                    : ` - ${fill(t.form.planOrders, { n: localizeDigits(plan.freeOrdersPerMonth.toLocaleString("en-US"), lang) })}`}
-                </option>
-              ))}
-            </select>
-            {plans.length === 0 && <p className="mt-1 text-xs text-red-600">{t.form.planLoadFailed}</p>}
-            {fieldErrors.plan ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.plan}</p>
-            ) : (
-              <p className="mt-1 text-xs text-neutral-400">{t.form.planHint}</p>
-            )}
-          </div>
-
-          {/* Facebook page (required) */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              {t.form.facebookLabel} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="url"
-              inputMode="url"
-              value={facebookUrl}
-              onChange={(e) => {
-                setFacebookUrl(e.target.value);
-                if (fieldErrors.facebook) setFieldErrors((p) => ({ ...p, facebook: "" }));
-              }}
-              placeholder={t.form.facebookPlaceholder}
-              className={`mt-1.5 w-full rounded-xl border bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                fieldErrors.facebook
-                  ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                  : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-              }`}
-            />
-            {fieldErrors.facebook ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.facebook}</p>
-            ) : (
-              <p className="mt-1 text-xs text-neutral-400">{t.form.facebookHint}</p>
-            )}
-            <p className="mt-2 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+          {/* 2. Your store */}
+          <section className="space-y-4">
+            <SectionTitle n={n(2)} title={t.form.sectionStore} />
+            <Field label={t.form.businessNameLabel} required error={fieldErrors.businessName}>
+              <IconInput
+                icon={Store}
+                type="text"
+                value={businessName}
+                error={fieldErrors.businessName}
+                onChange={(e) => handleBusinessNameChange(e.target.value)}
+                placeholder={t.form.businessNamePlaceholder}
+              />
+            </Field>
+            {/* Brand domain (optional): kept as a domain that is not verified yet */}
+            <Field label={t.form.brandDomainLabel} error={fieldErrors.brandDomain} hint={t.form.brandDomainHint}>
+              <IconInput
+                icon={Globe}
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                value={brandDomain}
+                error={fieldErrors.brandDomain}
+                className="lowercase"
+                onChange={(e) => {
+                  setBrandDomain(e.target.value);
+                  clear("brandDomain");
+                }}
+                placeholder={t.form.brandDomainPlaceholder}
+              />
+            </Field>
+            {/* Facebook page (required) */}
+            <Field label={t.form.facebookLabel} required error={fieldErrors.facebook} hint={t.form.facebookHint}>
+              <IconInput
+                icon={Link2}
+                type="url"
+                inputMode="url"
+                value={facebookUrl}
+                error={fieldErrors.facebook}
+                onChange={(e) => {
+                  setFacebookUrl(e.target.value);
+                  clear("facebook");
+                }}
+                placeholder={t.form.facebookPlaceholder}
+              />
+            </Field>
+            <p className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900">
               <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden />
               {t.form.phoneNote}
             </p>
-          </div>
+          </section>
 
-          {/* Email & Phone Grid */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-                {t.form.emailLabel} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (verificationToken && e.target.value.trim().toLowerCase() !== verifiedEmail) {
-                    setVerificationToken(null);
-                  }
-                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: "" }));
+          {/* 3. Plan: live prices from the backend */}
+          <section className="space-y-4">
+            <SectionTitle n={n(3)} title={t.form.sectionPlan} />
+            <Field label={t.form.planLabel} required group error={fieldErrors.plan} hint={t.form.planHint}>
+              <PlanSelect
+                plans={plans}
+                value={planCode}
+                invalid={!!fieldErrors.plan}
+                lang={lang}
+                t={t.form}
+                onChange={(code) => {
+                  setPlanCode(code);
+                  clear("plan");
                 }}
-                placeholder={t.form.emailPlaceholder}
-                className={`mt-1.5 w-full rounded-xl border bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                  fieldErrors.email
-                    ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                    : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-                }`}
               />
-              {fieldErrors.email && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
-              )}
-            </div>
+              {plans.length === 0 && <p className="mt-1.5 text-xs text-red-600">{t.form.planLoadFailed}</p>}
+            </Field>
+          </section>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-                {t.form.phoneLabel} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" }));
-                }}
-                placeholder={t.form.phonePlaceholder}
-                className={`mt-1.5 w-full rounded-xl border bg-neutral-50/50 px-4 py-2.5 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                  fieldErrors.phone
-                    ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                    : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-                }`}
-              />
-              {fieldErrors.phone && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.phone}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Password */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              {t.form.passwordLabel} <span className="text-red-500">*</span>
-            </label>
-            <div className="relative mt-1.5">
-              <input
+          {/* 4. Password */}
+          <section className="space-y-4">
+            <SectionTitle n={n(4)} title={t.form.sectionSecurity} />
+            <Field label={t.form.passwordLabel} required error={fieldErrors.password} hint={t.form.passwordHint}>
+              <IconInput
+                icon={Lock}
                 type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
                 value={password}
+                error={fieldErrors.password}
+                className="pr-12"
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: "" }));
+                  clear("password");
                 }}
                 placeholder={t.form.passwordPlaceholder}
-                className={`w-full rounded-xl border bg-neutral-50/50 py-2.5 pl-4 pr-11 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                  fieldErrors.password
-                    ? "border-red-300 focus:border-red-500 focus:ring-red-200"
-                    : "border-neutral-200 focus:border-brand focus:ring-brand/20"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((p) => !p)}
-                aria-label="Toggle password visibility"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 transition-colors hover:text-neutral-700"
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-            {fieldErrors.password ? (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
-            ) : (
-              <p className="mt-1 text-xs text-neutral-400">{t.form.passwordHint}</p>
-            )}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((p) => !p)}
+                  aria-label="Toggle password visibility"
+                  className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </IconInput>
+            </Field>
+          </section>
 
           {/* Submit Button */}
-          <div className="pt-2">
+          <div className="space-y-3">
             <button
               type="submit"
               disabled={isSubmitting || isSendingCode}
@@ -737,40 +675,107 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
                 </>
               ) : (
                 <>
-                  <span>{verificationToken && verifiedEmail === cleanEmail() && verifiedPhone === phone.trim() ? t.form.submitButton : t.verify.continueButton}</span>
+                  <span>{verified ? t.form.submitButton : t.verify.continueButton}</span>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-mint text-deep transition-transform group-hover:translate-x-1">
                     <ArrowRight size={14} strokeWidth={2.5} />
                   </span>
                 </>
               )}
             </button>
+
+            {/* Terms & Privacy */}
+            <p className="text-center text-[11px] leading-relaxed text-neutral-400 sm:text-xs">
+              {t.form.termsAgreement}{" "}
+              <Link href={`/${lang}/terms`} className="font-medium text-neutral-600 underline hover:text-neutral-900">
+                {t.form.termsLink}
+              </Link>{" "}
+              &amp;{" "}
+              <Link href={`/${lang}/privacy-policy`} className="font-medium text-neutral-600 underline hover:text-neutral-900">
+                {t.form.privacyLink}
+              </Link>
+              .
+            </p>
           </div>
 
-          {/* Terms & Privacy */}
-          <p className="text-center text-[11px] leading-relaxed text-neutral-400 sm:text-xs">
-            {t.form.termsAgreement}{" "}
-            <Link href={`/${lang}/terms`} className="font-medium text-neutral-600 underline hover:text-neutral-900">
-              {t.form.termsLink}
-            </Link>{" "}
-            &amp;{" "}
-            <Link href={`/${lang}/privacy-policy`} className="font-medium text-neutral-600 underline hover:text-neutral-900">
-              {t.form.privacyLink}
-            </Link>
-            .
-          </p>
-
           {/* Already have store / login */}
-          <div className="border-t border-neutral-100 pt-3 text-center text-xs text-neutral-500">
+          <div className="border-t border-neutral-100 pt-4 text-center text-xs text-neutral-500">
             {t.form.alreadyHaveAccount}{" "}
-            <a
-              href={merchantAdminUrl}
-              className="font-semibold text-brand hover:underline"
-            >
+            <a href={merchantAdminUrl} className="font-semibold text-brand hover:underline">
               {t.form.loginLink}
             </a>
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+function SectionTitle({ n, title }: { n: string; title: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-deep text-[11px] font-bold text-mint">{n}</span>
+      <h3 className="text-sm font-bold text-deep">{title}</h3>
+      <span className="h-px flex-1 bg-neutral-100" />
+    </div>
+  );
+}
+
+// Label + control + error or hint. `group` is for a control that is not a single <input> (the plan select).
+function Field({
+  label,
+  required,
+  error,
+  hint,
+  group,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  error?: string;
+  hint?: string;
+  group?: boolean;
+  children: ReactNode;
+}) {
+  const Tag = group ? "div" : "label";
+  return (
+    <Tag className="block">
+      <span className="text-[13px] font-semibold text-neutral-800">
+        {label} {required && <span className="text-red-500">*</span>}
+      </span>
+      <div className="mt-1.5">{children}</div>
+      {error ? (
+        <p className="mt-1.5 text-xs text-red-600">{error}</p>
+      ) : hint ? (
+        <p className="mt-1.5 text-xs leading-relaxed text-neutral-400">{hint}</p>
+      ) : null}
+    </Tag>
+  );
+}
+
+// Text input with a leading icon that turns green on focus; `children` sit on top (e.g. the show-password button)
+function IconInput({
+  icon: Icon,
+  error,
+  className = "pr-4",
+  children,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { icon: LucideIcon; error?: string }) {
+  return (
+    <div className="relative">
+      <input
+        {...props}
+        aria-invalid={!!error}
+        className={`peer h-12 w-full rounded-xl border bg-white pl-11 text-sm text-neutral-900 transition placeholder:text-neutral-400 hover:border-neutral-300 focus:outline-none focus:ring-4 ${
+          error
+            ? "border-red-300 focus:border-red-500 focus:ring-red-100"
+            : "border-neutral-200 focus:border-brand focus:ring-brand/15"
+        } ${className}`}
+      />
+      <Icon
+        size={17}
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 transition-colors peer-focus:text-brand"
+      />
+      {children}
     </div>
   );
 }
