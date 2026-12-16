@@ -12,6 +12,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  MessageCircle,
   Phone,
   Store,
   User,
@@ -54,6 +55,11 @@ type LivePlan = {
 const FACEBOOK_PAGE_URL = /^https?:\/\/(?:www\.|m\.|web\.|business\.)?(?:facebook\.com|fb\.com|fb\.me)\/[^\s/?#][^\s]*$/i;
 
 // A domain like trendylifestyle.com (also accepts a pasted address with http://, www. or a path)
+// A Bangladeshi mobile number, as typed: 01712345678, +8801712345678 or 8801712345678 (spaces and dashes allowed)
+const BD_MOBILE = /^(?:\+?880|0)1[3-9]\d{8}$/;
+// Bangla digits (০-৯) typed on a Bangla keyboard become 0-9, which is all the server reads
+const toAsciiDigits = (v: string) => v.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[\s-]/g, "");
+
 const DOMAIN_NAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$/;
 const cleanDomain = (v: string) => v.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
 
@@ -129,8 +135,8 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [resendIn, setResendIn] = useState(0);
-  // Where the last code went: SMS to the phone (first choice) or the email
-  const [sentVia, setSentVia] = useState<{ channel: "sms" | "email"; destination: string }>({ channel: "email", destination: "" });
+  // The WhatsApp number the last code went to, masked by the server
+  const [sentTo, setSentTo] = useState("");
   const [verifiedPhone, setVerifiedPhone] = useState("");
 
   // Form submission
@@ -186,7 +192,7 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
 
     if (!phone.trim()) {
       errs.phone = t.errors.phoneRequired;
-    } else if (phone.trim().length < 6) {
+    } else if (!BD_MOBILE.test(phone.trim())) {
       errs.phone = t.errors.phoneInvalid;
     }
 
@@ -268,7 +274,7 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
         throw new Error(readError(data, t.verify.sendFailed));
       }
       setResendIn(Number(data.resendAfterSeconds) || 60);
-      setSentVia({ channel: data.channel === "sms" ? "sms" : "email", destination: String(data.destination || "") });
+      setSentTo(String(data.destination || ""));
       return true;
     } catch (err) {
       setFormError((err instanceof Error && err.message) || t.verify.sendFailed);
@@ -398,10 +404,10 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
         <div className="overflow-hidden rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-xl sm:p-8 md:p-10">
           <div className="text-center">
             <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-mint-wash text-brand ring-8 ring-mint/15">
-              <Mail size={26} strokeWidth={2.2} />
+              <MessageCircle size={26} strokeWidth={2.2} />
             </div>
-            <h2 className="mt-4 text-xl font-bold tracking-tight text-deep sm:text-2xl">{sentVia.channel === "sms" ? t.verify.titleSms : t.verify.title}</h2>
-            <p className="mt-1 text-sm text-neutral-500">{sentVia.channel === "sms" ? fill(t.verify.subtitleSms, { phone: sentVia.destination }) : fill(t.verify.subtitle, { email: cleanEmail() })}</p>
+            <h2 className="mt-4 text-xl font-bold tracking-tight text-deep sm:text-2xl">{t.verify.titleWhatsapp}</h2>
+            <p className="mt-1 text-sm text-neutral-500">{fill(t.verify.subtitleWhatsapp, { phone: sentTo })}</p>
           </div>
 
           {formError && (
@@ -430,7 +436,7 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
                 placeholder={t.verify.codePlaceholder}
                 className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50/50 px-4 py-3 text-center text-2xl font-semibold tracking-[0.5em] text-neutral-900 transition-colors placeholder:text-neutral-300 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
-              <p className="mt-2 text-xs text-neutral-400">{sentVia.channel === "sms" ? t.verify.codeSentNoteSms : t.verify.codeSentNote}</p>
+              <p className="mt-2 text-xs text-neutral-400">{t.verify.codeSentNoteWhatsapp}</p>
             </div>
 
             <button
@@ -487,19 +493,13 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
   // ACTIVE FORM STATE
   const verified = verificationToken && verifiedEmail === cleanEmail() && verifiedPhone === phone.trim();
   const clear = (key: string) => fieldErrors[key] && setFieldErrors((p) => ({ ...p, [key]: "" }));
-  const n = (i: number) => localizeDigits(String(i), lang);
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-xl sm:p-8">
-        <div className="mb-7 flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-deep text-mint">
-            <Store size={22} strokeWidth={2} />
-          </span>
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-deep sm:text-2xl">{t.form.title}</h2>
-            <p className="mt-1 text-sm text-neutral-500">{t.form.subtitle}</p>
-          </div>
+      <div className="rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_16px_40px_-16px_rgba(0,0,0,0.12)] sm:p-8">
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold tracking-tight text-deep">{t.form.title}</h2>
+          <p className="mt-1.5 text-sm text-neutral-500">{t.form.subtitle}</p>
         </div>
 
         {formError && (
@@ -509,10 +509,7 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-7" noValidate>
-          {/* 1. About you */}
-          <section className="space-y-4">
-            <SectionTitle n={n(1)} title={t.form.sectionYou} />
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <Field label={t.form.fullNameLabel} required error={fieldErrors.fullName}>
               <IconInput
                 icon={User}
@@ -527,7 +524,7 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
                 placeholder={t.form.fullNamePlaceholder}
               />
             </Field>
-            <div className="grid grid-cols-1 gap-4 min-[1200px]:grid-cols-2 min-[900px]:max-[1199px]:grid-cols-1 sm:max-[899px]:grid-cols-2">
+            <div className="space-y-5">
               <Field label={t.form.emailLabel} required error={fieldErrors.email}>
                 <IconInput
                   icon={Mail}
@@ -553,18 +550,13 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
                   value={phone}
                   error={fieldErrors.phone}
                   onChange={(e) => {
-                    setPhone(e.target.value);
+                    setPhone(toAsciiDigits(e.target.value));
                     clear("phone");
                   }}
                   placeholder={t.form.phonePlaceholder}
                 />
               </Field>
             </div>
-          </section>
-
-          {/* 2. Your store */}
-          <section className="space-y-4">
-            <SectionTitle n={n(2)} title={t.form.sectionStore} />
             <Field label={t.form.businessNameLabel} required error={fieldErrors.businessName}>
               <IconInput
                 icon={Store}
@@ -611,11 +603,6 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
               <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden />
               {t.form.phoneNote}
             </p>
-          </section>
-
-          {/* 3. Plan: live prices from the backend */}
-          <section className="space-y-4">
-            <SectionTitle n={n(3)} title={t.form.sectionPlan} />
             <Field label={t.form.planLabel} required group error={fieldErrors.plan} hint={t.form.planHint}>
               <PlanSelect
                 plans={plans}
@@ -630,11 +617,6 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
               />
               {plans.length === 0 && <p className="mt-1.5 text-xs text-red-600">{t.form.planLoadFailed}</p>}
             </Field>
-          </section>
-
-          {/* 4. Password */}
-          <section className="space-y-4">
-            <SectionTitle n={n(4)} title={t.form.sectionSecurity} />
             <Field label={t.form.passwordLabel} required error={fieldErrors.password} hint={t.form.passwordHint}>
               <IconInput
                 icon={Lock}
@@ -659,7 +641,6 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
                 </button>
               </IconInput>
             </Field>
-          </section>
 
           {/* Submit Button */}
           <div className="space-y-3">
@@ -710,16 +691,6 @@ export default function SignupForm({ t, lang, plans: initialPlans }: SignupFormP
   );
 }
 
-function SectionTitle({ n, title }: { n: string; title: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-deep text-[11px] font-bold text-mint">{n}</span>
-      <h3 className="text-sm font-bold text-deep">{title}</h3>
-      <span className="h-px flex-1 bg-neutral-100" />
-    </div>
-  );
-}
-
 // Label + control + error or hint. `group` is for a control that is not a single <input> (the plan select).
 function Field({
   label,
@@ -739,7 +710,7 @@ function Field({
   const Tag = group ? "div" : "label";
   return (
     <Tag className="block">
-      <span className="text-[13px] font-semibold text-neutral-800">
+      <span className="text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </span>
       <div className="mt-1.5">{children}</div>
@@ -765,10 +736,10 @@ function IconInput({
       <input
         {...props}
         aria-invalid={!!error}
-        className={`peer h-12 w-full rounded-xl border bg-white pl-11 text-sm text-neutral-900 transition placeholder:text-neutral-400 hover:border-neutral-300 focus:outline-none focus:ring-4 ${
+        className={`peer h-12 w-full rounded-xl border bg-white pl-11 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:outline-none focus:ring-2 ${
           error
-            ? "border-red-300 focus:border-red-500 focus:ring-red-100"
-            : "border-neutral-200 focus:border-brand focus:ring-brand/15"
+            ? "border-red-300 focus:border-red-500 focus:ring-red-500/15"
+            : "border-neutral-200 focus:border-brand focus:ring-brand/20"
         } ${className}`}
       />
       <Icon

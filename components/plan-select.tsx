@@ -75,12 +75,12 @@ export default function PlanSelect({ plans, value, onChange, invalid, lang, t }:
         aria-invalid={invalid}
         onClick={toggle}
         onKeyDown={onKeyDown}
-        className={`flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-2.5 text-left transition hover:border-neutral-300 focus:outline-none focus:ring-4 ${
+        className={`flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-2.5 text-left transition-colors hover:border-neutral-300 focus:outline-none focus:ring-2 ${
           invalid
-            ? "border-red-300 focus:border-red-500 focus:ring-red-100"
+            ? "border-red-300 focus:border-red-500 focus:ring-red-500/15"
             : open
-              ? "border-brand ring-4 ring-brand/15"
-              : "border-neutral-200 focus:border-brand focus:ring-brand/15"
+              ? "border-brand ring-2 ring-brand/20"
+              : "border-neutral-200 focus:border-brand focus:ring-brand/20"
         }`}
       >
         {selected ? (
@@ -89,14 +89,14 @@ export default function PlanSelect({ plans, value, onChange, invalid, lang, t }:
               <span className="flex items-center gap-2">
                 <span className="truncate text-sm font-semibold text-deep">{selected.name}</span>
                 {selected.popular && (
-                  <span className="shrink-0 rounded-full bg-lime px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-deep">
+                  <span className="shrink-0 rounded-full bg-mint-wash px-2 py-0.5 text-xs font-medium text-mint-ink">
                     {t.planPopular}
                   </span>
                 )}
               </span>
               <span className="mt-0.5 block truncate text-xs text-neutral-500">{orders(selected)}</span>
             </span>
-            <span className="shrink-0 text-sm font-bold text-deep">{price(selected)}</span>
+            <span className="shrink-0 text-sm font-semibold text-deep">{price(selected)}</span>
           </>
         ) : (
           <span className="flex-1 text-sm text-neutral-400">{t.planLabel}</span>
@@ -112,7 +112,7 @@ export default function PlanSelect({ plans, value, onChange, invalid, lang, t }:
         <ul
           id={listId}
           role="listbox"
-          className="absolute left-0 right-0 z-30 mt-2 max-h-72 overflow-auto rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-xl"
+          className="absolute left-0 right-0 z-30 mt-2 max-h-72 overflow-auto rounded-2xl border border-neutral-200/80 bg-white p-1.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.18)]"
         >
           {plans.map((p, i) => {
             const isSelected = p.code === value;
@@ -139,7 +139,7 @@ export default function PlanSelect({ plans, value, onChange, invalid, lang, t }:
                   <span className="flex items-center gap-2">
                     <span className="truncate text-sm font-semibold text-deep">{p.name}</span>
                     {p.popular && (
-                      <span className="shrink-0 rounded-full bg-lime px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-deep">
+                      <span className="shrink-0 rounded-full bg-mint-wash px-2 py-0.5 text-xs font-medium text-mint-ink">
                         {t.planPopular}
                       </span>
                     )}
@@ -148,7 +148,7 @@ export default function PlanSelect({ plans, value, onChange, invalid, lang, t }:
                     {orders(p)} · {fill(t.planTrial, { n: localizeDigits(String(p.trialDays), lang) })}
                   </span>
                 </span>
-                <span className="shrink-0 text-sm font-bold text-deep">{price(p)}</span>
+                <span className="shrink-0 text-sm font-semibold text-deep">{price(p)}</span>
               </li>
             );
           })}
