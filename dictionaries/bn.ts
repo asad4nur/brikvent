@@ -610,7 +610,7 @@ const bn: Dictionary = {
       facebookHint: "আপনার ব্যবসার ফেসবুক পেজ। স্টোর চালু করার আগে আমাদের টিম এটি যাচাই করবে।",
       phoneNote: "আপনার ফেসবুক পেজে দেওয়া হোয়াটসঅ্যাপ নম্বরটিই ব্যবহার করুন। এই নম্বরে আমরা যাচাইয়ের কোড পাঠাই এবং স্টোর চালু করার আগে পেজের সাথে মিলিয়ে দেখি।",
       emailLabel: "ইমেইল অ্যাড্রেস",
-      emailPlaceholder: "tanvir@trendylifestyle.com",
+      emailPlaceholder: "fuyad@trendylifestyle.com",
       emailHint: "মার্চেন্ট লগইন এবং নোটিফিকেশনের জন্য ব্যবহৃত হবে",
       phoneLabel: "হোয়াটসঅ্যাপ নম্বর",
       phonePlaceholder: "০১৭১২৩৪৫৬৭৮",
