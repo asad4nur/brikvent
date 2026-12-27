@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Geist, Geist_Mono, Hind_Siliguri } from "next/font/google";
+import { gtmId, gtmScript, trackPage } from "@/lib/analytics";
 import { getDictionary, hasLocale, locales } from "@/lib/i18n";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import "../globals.css";
@@ -82,11 +83,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <head>
           {/* Google Tag Manager, first thing in <head>. The one place the site loads tracking:
               Meta Pixel, GA4 and the signup events all live inside this container. */}
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`,
-            }}
-          />
+          <script dangerouslySetInnerHTML={{ __html: gtmScript }} />
         </head>
       )}
       <body className="min-h-full flex flex-col">
@@ -106,7 +103,3 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   );
 }
 
-// The GTM container (BrikVent Website). Override with NEXT_PUBLIC_GTM_ID if it ever moves.
-const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-5N5FKT25";
-// Only the live site sends analytics; local and Vercel preview builds don't.
-const trackPage = process.env.VERCEL_ENV === "production";

@@ -1,14 +1,12 @@
 import { company } from "@/lib/company";
-import type { Dictionary, Locale } from "@/lib/i18n";
-import type { Plan } from "@/lib/pricing";
-import { jsonLd, siteUrl } from "@/lib/seo";
+import type { Locale } from "@/lib/i18n";
+import { siteUrl } from "@/lib/seo";
 
 // schema.org data for the home page, so search engines and AI answers can
 // read who Brikvent is, what it sells and for how much, and the FAQ.
 // Check changes with https://search.google.com/test/rich-results
-export default function HomeSchema({ lang, t, plans }: { lang: Locale; t: Dictionary; plans: Plan[] }) {
+export function homeSchema(lang: Locale, description: string, faq: { q: string; a: string }[], prices: number[]) {
   const org = `${siteUrl}/#organization`;
-  const prices = plans.map((p) => p.monthly);
 
   const data = {
     "@context": "https://schema.org",
@@ -47,7 +45,7 @@ export default function HomeSchema({ lang, t, plans }: { lang: Locale; t: Dictio
         "@type": "SoftwareApplication",
         name: company.brand,
         url: `${siteUrl}/${lang}`,
-        description: t.meta.description,
+        description: description,
         inLanguage: lang,
         applicationCategory: "BusinessApplication",
         applicationSubCategory: "POS, e-commerce and inventory management",
@@ -58,14 +56,14 @@ export default function HomeSchema({ lang, t, plans }: { lang: Locale; t: Dictio
           priceCurrency: "BDT",
           lowPrice: Math.min(...prices),
           highPrice: Math.max(...prices),
-          offerCount: plans.length,
-          url: `${siteUrl}/${lang}#pricing`,
+          offerCount: prices.length,
+          url: `${siteUrl}/${lang}#price`,
         },
       },
       {
         "@type": "FAQPage",
         inLanguage: lang,
-        mainEntity: t.faq.items.map((item) => ({
+        mainEntity: faq.map((item) => ({
           "@type": "Question",
           name: item.q,
           acceptedAnswer: { "@type": "Answer", text: item.a },
@@ -74,5 +72,5 @@ export default function HomeSchema({ lang, t, plans }: { lang: Locale; t: Dictio
     ],
   };
 
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />;
+  return data;
 }
