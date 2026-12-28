@@ -220,7 +220,7 @@ export default function Integrations({
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <span className="ping-soft absolute inset-0 rounded-3xl bg-lime/60" />
             <span className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-white shadow-[0_18px_40px_-14px_rgba(0,166,62,0.6)] ring-1 ring-brand/30">
-              <Logo viewBox="0 0 40 40" className="h-12 w-12" />
+              <Logo viewBox="0 0 114 130" className="h-12 w-12" />
             </span>
           </div>
         </div>

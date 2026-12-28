@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import Logo from "@/components/logo";
 import { getSiteDictionary } from "@/lib/site-dictionary";
 
 // Link preview card (Facebook, WhatsApp, Messenger, LinkedIn, X, Slack...).
@@ -18,12 +17,15 @@ const fontDir = join(process.cwd(), "assets/fonts");
 const geistBold = readFile(join(fontDir, "Geist-Bold.ttf"));
 const geistMedium = readFile(join(fontDir, "Geist-Medium.ttf"));
 
+// The renderer cannot fetch site paths, so the logo is inlined.
+const logo = readFile(join(process.cwd(), "public/home/logo-white.png"), "base64");
+
 const features = ["POS", "Online store", "WhatsApp & Messenger", "Courier", "Accounts"];
 
 export default async function OpenGraphImage() {
   // Fills "{trialDays}" in the text with the real number of free trial days
   const { hero } = await getSiteDictionary("en");
-  const [bold, medium] = await Promise.all([geistBold, geistMedium]);
+  const [bold, medium, logoData] = await Promise.all([geistBold, geistMedium, logo]);
 
   return new ImageResponse(
     (
@@ -43,7 +45,8 @@ export default async function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Logo tone="dark" width={346} height={72} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`data:image/png;base64,${logoData}`} width={284} height={88} alt="" />
           <div
             style={{
               display: "flex",
