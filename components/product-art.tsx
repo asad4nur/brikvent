@@ -7,14 +7,13 @@ import roseKurti from "@/public/products/rose-kurti.jpg";
 import whiteFloralKurti from "@/public/products/white-floral-kurti.jpg";
 
 // Real product photos for the demo products in the mock screens.
-// All but cotton-panjabi are free for commercial use with no attribution: from Unsplash
-// under the Unsplash License, except kids-kurti-set (Pexels License). The two
-// full-length shots stay 2:3, the rest are cropped to 4:5:
+// cotton-panjabi and kids-kurti-set were generated with ElevenLabs (Seedream), not
+// real people (3:4, background whitened). The rest are free for commercial use
+// with no attribution required, under the Unsplash License. The two full-length
+// shots stay 2:3, the others are cropped to 4:5:
 //   green-three-piece      unsplash.com/photos/Oa02eUVr1-Q (2:3)
-//   kids-kurti-set         pexels.com/photo/36836754 (Alok Das)
 //   white-floral-kurti     unsplash.com/photos/Yci8aYzkjpk
 //   rose-kurti             unsplash.com/photos/kN3tHdXDDrs
-//   cotton-panjabi         generated with ElevenLabs (Seedream), not a real person (3:4)
 //   blue-panjabi           unsplash.com/photos/sLRFg-VC2FY (2:3)
 export const productLooks = {
   linenKurti: whiteFloralKurti,
