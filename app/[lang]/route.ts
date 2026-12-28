@@ -45,7 +45,7 @@ function headTags(lang: Locale, faq: { q: string; a: string }[]) {
       : "",
     process.env.BING_SITE_VERIFICATION ? meta("name", "msvalidate.01", process.env.BING_SITE_VERIFICATION) : "",
     `<link rel="icon" href="/favicon.ico" sizes="any">`,
-    `<link rel="icon" href="/icon.svg" type="image/svg+xml">`,
+    `<link rel="icon" href="/icon.png" type="image/png">`,
     `<link rel="apple-touch-icon" href="/apple-icon.png">`,
     `<link rel="manifest" href="/manifest.webmanifest">`,
     // Prices as shown in the design: Starter, Premium, Enterprise.

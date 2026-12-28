@@ -417,15 +417,26 @@ footer h4{color:var(--lime)}
 }
 @media (max-width:640px){
  section{padding-block:68px}
- .badge{flex-wrap:wrap;justify-content:center;gap:4px 10px;border-radius:16px;padding:10px 14px}
+ .badge{display:block;border-radius:16px;padding:9px 14px;font-size:13px;line-height:1.8}
+ .badge i{margin-right:6px}
+ .badge a{white-space:nowrap}
  header .wrap{gap:12px}
  header .logo{width:104px}
  header .tools{gap:12px}
  header .login{display:none}
- header .btn{padding:0 12px;font-size:14px}
+ header .btn{padding:0 10px;font-size:13px;white-space:nowrap}
+ header .logo{width:94px}
  .app{grid-template-columns:1fr}
  .side,.app .hide-s,.channels,.inv .hide-s,.rail,.convs{display:none}
- .kpis,.tiles{grid-template-columns:1fr 1fr}
+ .kpis,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi b{font-size:17px}
+ .tiles b{font-size:19px}
+ .starthead>div{width:100%}
+ .starthead h2,.end h2{font-size:28px}
+ .cust>span{flex:1;text-align:center}
+ .cust>span:first-child{flex-basis:100%;text-align:left}
+ .hub .stem,.order svg,.order li::before{display:none}
+ .order{justify-content:center}
  .charts,.inv,.inbox,.pos2{grid-template-columns:1fr}
  .pgrid{grid-template-columns:1fr 1fr}
  .sale2{border-left:0;border-top:1px solid var(--line)}
@@ -445,7 +456,9 @@ footer h4{color:var(--lime)}
  .paycol button img{width:30px;height:30px}
  .paid{position:static;box-shadow:none;background:var(--soft);margin-top:8px}
  .logos li{width:136px;height:82px}
- .ones{grid-template-columns:1fr}
+ .ones{gap:8px}
+ .ones li{text-align:center;padding:10px 4px;font-size:13px;line-height:1.4}
+ .ones b{display:block;margin:0}
  .end{padding:40px 24px 0}
  .end .receipt{display:none}
  .end .phone{left:50%;right:auto;translate:-50% 0}
@@ -454,6 +467,36 @@ footer h4{color:var(--lime)}
 .anchor{display:block;scroll-margin-top:90px}
 .social{display:flex;gap:16px;margin-top:14px}
 .wa{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;width:54px;height:54px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 12px 28px -10px rgba(0,0,0,.45)}
+.burger{display:none;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;flex:none}
+.top>.logo,.ptitle,header .mlogin{display:none}
+.ptitle{font-size:19px;font-weight:700;margin-bottom:10px}
+.ptitle small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+@media (max-width:1000px){
+ header .burger{display:grid}
+ header.open nav{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 30px -20px rgba(0,0,0,.3);padding:4px 20px 12px}
+ header.open nav a{padding:13px 0;border-top:1px solid var(--line)}
+ header.open nav a:first-child{border:0}
+ header.open nav .mlogin{display:block}
+}
+@media (max-width:640px){
+ header .tools{gap:10px}
+ .app{position:relative;text-align:left}
+ .app .burger{display:grid;width:34px;height:34px}
+ .top>.logo{display:block;width:92px;margin-right:auto}
+ .top>.plan-pill,.top>span:not(.ava){display:none}
+ .ptitle{display:block}
+ .app.open .side{display:block;position:absolute;top:0;bottom:0;left:0;width:232px;z-index:5;box-shadow:14px 0 34px rgba(0,0,0,.22)}
+ .seg{display:flex;flex-wrap:nowrap;width:100%}
+ .seg button{flex:auto;white-space:nowrap;padding:11px 6px;font-size:13px;line-height:1.3}
+}
+@media (max-width:360px){
+ header .wrap{gap:8px}
+ header .tools{gap:7px}
+ header .logo{width:82px}
+ .hero h1,html[data-l=bn] .hero h1{font-size:29px}
+ .demo{flex-wrap:wrap;justify-content:center}
+ .starthead h2,.end h2{font-size:25px}
+}
 </style>
 </head>
 <body>
@@ -461,11 +504,12 @@ __BODY_START__
 
 <header><div class="wrap">
  <a href="#top" class="logo" role="img" aria-label="brikvent"></a>
- <nav><a href="#tools">{{ফিচার|Features}}</a><a href="#start">{{সমাধান|Solutions}}</a><a href="#price">{{দাম|Pricing}}</a><a href="#integrations">{{ইন্টিগ্রেশন|Integrations}}</a><a href="#faq">{{প্রশ্নোত্তর|FAQ}}</a></nav>
+ <nav><a href="#tools">{{ফিচার|Features}}</a><a href="#start">{{সমাধান|Solutions}}</a><a href="#price">{{দাম|Pricing}}</a><a href="#integrations">{{ইন্টিগ্রেশন|Integrations}}</a><a href="#faq">{{প্রশ্নোত্তর|FAQ}}</a><a class="mlogin" href="https://merchant.brikvent.com">{{লগ ইন|Log in}}</a></nav>
  <div class="tools">
   <a id="lang" href="__OTHER__">{{English|বাংলা}}</a>
   <a class="login" href="https://merchant.brikvent.com">{{লগ ইন|Log in}}</a>
   <a class="btn green" data-signup href="/__LANG__/signup">{{ফ্রি ট্রায়াল|Start free trial}}</a>
+  <button type="button" class="burger" data-menu="header" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </div>
 </div></header>
 
@@ -487,13 +531,15 @@ __BODY_START__
     <aside class="side" data-side></aside>
     <div style="min-width:0">
      <div class="top">
-      <span class="gap">Premium</span>
+      <button type="button" class="burger" data-menu=".app" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><i class="logo" role="img" aria-label="brikvent"></i>
+      <span class="gap plan-pill">Premium</span>
       <span>{{৳১,২৪,৫০০|৳1,24,500}}</span>
       <span class="hide-s">{{লাইভ স্টোর দেখুন|Visit live store}} ↗</span>
       <span class="hide-s">{{<b>বাংলা</b> English|<b>English</b> বাংলা}}</span>
       <span class="ava">YS</span>
      </div>
      <div class="body">
+      <p class="ptitle">{{ড্যাশবোর্ড|Dashboard}}<small>{{অ্যাডমিন প্যানেল|Admin panel}} · Premium</small></p>
       <div class="kpis" data-kpis></div>
       <div class="charts">
        <div class="panel"><h4>{{পারফরম্যান্স|Performance}}<small>{{বাছাই করা সময়ের দিনভিত্তিক হিসাব|Day by day for the selected period}}</small></h4>
@@ -928,6 +974,13 @@ const BRANDS = [
 const tile = hidden => ([name, src, cls]) => '<li class="' + (cls || '') + '"' + (hidden ? ' aria-hidden="true"' : '') + '><img src="' + src + '" alt="' + (hidden ? '' : name) + '"></li>';
 /* second copy makes the loop seamless */
 $('.logos').innerHTML = BRANDS.map(tile(false)).join('') + BRANDS.map(tile(true)).join('');
+
+/* menu buttons: any other tap closes the menu again */
+addEventListener('click', e => $$('[data-menu]').forEach(b => {
+  const box = $(b.dataset.menu), open = e.target.closest('[data-menu]') === b && !box.classList.contains('open');
+  box.classList.toggle('open', open);
+  b.setAttribute('aria-expanded', open);
+}));
 
 /* one pressed button per group */
 const press = (group, btn) => group.forEach(b => b.setAttribute('aria-pressed', b === btn));
